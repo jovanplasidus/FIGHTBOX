@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FIGHTBOX BANDUNG — AI Agent Booking & Schedule Control Center</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Dashboard CSS -->
+  <link rel="stylesheet" href="css/agent-dashboard.css">
+</head>
+<body>
+
+  <!-- HEADER NAVBAR -->
+  <header class="dashboard-header">
+    <div class="dashboard-title">
+      <i class="fas fa-robot"></i>
+      FIGHTBOX AI AGENT <span class="badge-ai">LIVE SIMULATOR & GOOGLE SYNC</span>
+    </div>
+    <div>
+      <a href="index.html" style="color: var(--text-muted); text-decoration: none; font-weight: 500; font-size: 0.9rem;">
+        <i class="fas fa-arrow-left"></i> Kembali ke Website Utama
+      </a>
+    </div>
+  </header>
+
+  <!-- DASHBOARD CONTAINER GRID -->
+  <div class="dashboard-container">
+    
+    <!-- LEFT PANEL: Google Sheets Pricing Live Feed -->
+    <div class="card-panel">
+      <div class="panel-header">
+        <h3><i class="fas fa-file-excel" style="color: #20744a;"></i> Google Sheets Pricelist Sync</h3>
+        <span class="status-badge status-free"><i class="fas fa-sync-alt fa-spin"></i> Live Sync</span>
+      </div>
+      <div class="panel-body">
+        <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0;">
+          Data diambil otomatis dari Google Spreadsheet <code>Fightbox_Pricelist_2026</code>.
+        </p>
+
+        <div id="price-list-container">
+          <!-- Rendered via JS -->
+        </div>
+
+        <div style="margin-top: 20px; padding: 12px; background: rgba(255,183,3,0.08); border-left: 3px solid var(--accent-gold); border-radius: 4px; font-size: 0.78rem;">
+          <i class="fas fa-lightbulb" style="color: var(--accent-gold);"></i> <strong>Tip Jovan:</strong> Setiap kali mamah mengubah harga di Google Sheets, AI Agent akan langsung membaca harga terbaru tanpa perlu restart.
+        </div>
+      </div>
+    </div>
+
+    <!-- CENTER PANEL: WhatsApp / IG AI Agent Conversation Simulator -->
+    <div class="card-panel">
+      <div class="panel-header">
+        <h3><i class="fab fa-whatsapp" style="color: var(--wa-green);"></i> Interactive AI Simulator (WhatsApp & IG)</h3>
+        <div style="display: flex; gap: 6px;">
+          <span class="status-badge status-free" id="channel-indicator"><i class="fas fa-wifi"></i> Webhook Ready</span>
+        </div>
+      </div>
+      <div class="panel-body style="display: flex; flex-direction: column;">
+        <div class="chat-window">
+          <div class="chat-messages" id="chat-messages">
+            <div class="chat-msg msg-agent">
+              <span class="msg-tag"><i class="fas fa-robot"></i> FIGHTBOX AI AGENT</span>
+              Halo Jovan! 👋 Ini adalah simulator AI Agent FIGHTBOX. Cobalah mengetikkan pertanyaan seperti pelanggan di WhatsApp atau Instagram.<br><br>
+              <strong>Contoh pertanyaan:</strong><br>
+              • <em>"Apakah Coach Alex kosong besok jam 4 sore?"</em><br>
+              • <em>"Coach Rama besok jam 10 pagi kosong ga?"</em><br>
+              • <em>"Berapa harga privat Muay Thai?"</em>
+            </div>
+          </div>
+
+          <!-- Quick Chips -->
+          <div class="prompt-chips">
+            <div class="chip" onclick="sendQuickPrompt('Apakah Coach Alex kosong besok jam 4 sore?')">📱 Coach Alex besok 16.00</div>
+            <div class="chip" onclick="sendQuickPrompt('Coach Rama besok jam 10 pagi kosong ga?')">📱 Coach Rama besok 10.00 (Busy)</div>
+            <div class="chip" onclick="sendQuickPrompt('Berapa harga privat Muay Thai?')">💰 Cek Harga Privat</div>
+          </div>
+
+          <!-- Input Area -->
+          <div class="chat-input-area">
+            <input type="text" id="chat-input" class="chat-input" placeholder="Tulis pertanyaan pelanggan di sini..." onkeypress="handleKeyPress(event)">
+            <button class="btn-send" onclick="submitUserMessage()"><i class="fas fa-paper-plane"></i> Kirim</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL: Google Calendar Live Coach Schedule Monitor -->
+    <div class="card-panel">
+      <div class="panel-header">
+        <h3><i class="far fa-calendar-alt" style="color: #4285f4;"></i> Google Calendar Monitor</h3>
+        <span class="status-badge status-free"><i class="fas fa-circle"></i> Connected</span>
+      </div>
+      <div class="panel-body">
+        <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0;">
+          Status jadwal real-time dari Google Calendar pelatih:
+        </p>
+
+        <div style="margin-bottom: 12px;">
+          <label style="font-size: 0.8rem; color: var(--text-muted);">Pilih Pelatih:</label>
+          <select id="coach-selector" onchange="renderScheduleTable()" style="width: 100%; background: #0d0d12; border: 1px solid var(--border-color); color: #fff; padding: 8px; border-radius: 6px; margin-top: 4px;">
+            <option value="alex">Coach Alex</option>
+            <option value="rama">Coach Rama</option>
+            <option value="putri">Coach Putri</option>
+          </select>
+        </div>
+
+        <table class="schedule-table">
+          <thead>
+            <tr>
+              <th>Waktu</th>
+              <th>Status Calendar</th>
+              <th>Detail</th>
+            </tr>
+          </thead>
+          <tbody id="schedule-tbody">
+            <!-- Rendered via JS -->
+          </tbody>
+        </table>
+
+        <div style="margin-top: 20px; font-size: 0.78rem; color: var(--text-muted); line-height: 1.4;">
+          <i class="fas fa-info-circle" style="color: #4285f4;"></i> <strong>Integrasi Backend:</strong> Server Node.js di folder <code>agent-backend</code> mengecek Calendar ID secara otomatis melalui REST API Google v3.
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/ai-agent.js"></script>
+  <script>
+    // Initialize Dashboard UI
+    document.addEventListener("DOMContentLoaded", () => {
+      renderPricelist();
+      renderScheduleTable();
+    });
+
+    function renderPricelist() {
+      const container = document.getElementById("price-list-container");
+      let html = "";
+      for (let key in fightboxPrices) {
+        let item = fightboxPrices[key];
+        html += `
+          <div class="price-item">
+            <div>
+              <div class="name">${item.name}</div>
+              <div style="font-size: 0.75rem; color: var(--text-muted);">${item.detail}</div>
+            </div>
+            <div class="val">${item.price}</div>
+          </div>
+        `;
+      }
+      container.innerHTML = html;
+    }
+
+    function renderScheduleTable() {
+      const coach = document.getElementById("coach-selector").value;
+      const events = coachCalendars[coach] || [];
+      const tbody = document.getElementById("schedule-tbody");
+      
+      let html = "";
+      events.forEach(ev => {
+        const isFree = ev.status === "FREE";
+        html += `
+          <tr>
+            <td><strong>${ev.time}</strong><br><span style="font-size: 0.7rem; color: var(--text-muted);">${ev.date}</span></td>
+            <td>
+              <span class="status-badge ${isFree ? 'status-free' : 'status-busy'}">
+                ${isFree ? '<i class="fas fa-check"></i> FREE' : '<i class="fas fa-times"></i> BUSY'}
+              </span>
+            </td>
+            <td style="font-size: 0.78rem; color: var(--text-muted);">${ev.title}</td>
+          </tr>
+        `;
+      });
+      tbody.innerHTML = html;
+    }
+
+    function submitUserMessage() {
+      const input = document.getElementById("chat-input");
+      const text = input.value.trim();
+      if (!text) return;
+
+      // Render User Message
+      appendMessage(text, "msg-user", "Pelanggan (WA/IG)");
+      input.value = "";
+
+      // Process via AI Agent
+      setTimeout(() => {
+        const response = processFightboxAIAgent(text);
+        appendMessage(response.message, "msg-agent", "FIGHTBOX AI AGENT");
+      }, 400);
+    }
+
+    function sendQuickPrompt(promptText) {
+      document.getElementById("chat-input").value = promptText;
+      submitUserMessage();
+    }
+
+    function handleKeyPress(e) {
+      if (e.key === "Enter") {
+        submitUserMessage();
+      }
+    }
+
+    function appendMessage(text, className, tagLabel) {
+      const chatBox = document.getElementById("chat-messages");
+      const msgDiv = document.createElement("div");
+      msgDiv.className = `chat-msg ${className}`;
+      
+      const formattedText = text.replace(/\n/g, "<br>").replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+      msgDiv.innerHTML = `<span class="msg-tag">${tagLabel}</span>${formattedText}`;
+      
+      chatBox.appendChild(msgDiv);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+  </script>
+</body>
+</html>
