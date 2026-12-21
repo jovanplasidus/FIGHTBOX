@@ -2322,3 +2322,42 @@ a.stat-item-shop:hover {
     gap: 20px;
   }
 }
+/* Desktop: 5 pelatih dalam 1 baris (HP/tablet tetap seperti sebelumnya) */
+@media (min-width: 1025px) {
+  .coaches-grid {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 14px;
+  }
+
+  .coach-body {
+    padding: 16px;
+  }
+
+  .coach-name {
+    font-size: 1.1rem;
+  }
+
+  .coach-title {
+    font-size: 0.72rem;
+    margin-bottom: 12px;
+  }
+
+  .coach-specs {
+    gap: 6px;
+  }
+
+  .spec-tag {
+    font-size: 0.7rem;
+    padding: 3px 7px;
+  }
+
+  .coach-bio {
+    font-size: 0.78rem;
+    line-height: 1.5;
+  }
+
+  .coach-badge {
+    font-size: 0.6rem;
+    padding: 4px 8px;
+  }
+}
